@@ -1,0 +1,35 @@
+# Smoke-test config: GPT-2 (117M), int4, minimal calibration
+# Runs in ~5 minutes on CPU or <2 minutes on GPU
+# Use this to verify the pipeline before running on Llama 1B
+
+model: gpt2
+methods:
+  - rtn
+  - gptq
+  - awq
+  - tqmsh
+
+bits: 4
+calib_size: 32
+calib_seq_len: 256
+dataset: wikitext2
+
+eval_datasets:
+  - wikitext2
+
+output: results/gpt2_int4.json
+n_cosine_samples: 64
+ppl_stride: 256
+max_ppl_length: 1024
+
+method_kwargs:
+  gptq:
+    gptq_damp: 0.01
+  awq:
+    awq_alpha: 0.5
+  tqmsh:
+    tqmsh_basin_method: watershed
+    tqmsh_use_homology: true
+    tqmsh_use_info_flow: true
+    tqmsh_importance: activation
+    tqmsh_mixed_precision: true

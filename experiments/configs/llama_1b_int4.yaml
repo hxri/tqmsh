@@ -1,0 +1,37 @@
+# Full experiment config: Llama 3.2 1B, int4
+# Requires ~8GB GPU RAM (fp16) + calibration overhead
+# Expected runtime: ~10-20 minutes on A100/H100
+
+model: meta-llama/Llama-3.2-1B
+
+methods:
+  - rtn
+  - gptq
+  - awq
+  - tqmsh
+
+bits: 4
+calib_size: 128
+calib_seq_len: 512
+dataset: wikitext2
+
+eval_datasets:
+  - wikitext2
+  - c4
+
+output: results/llama_1b_int4.json
+n_cosine_samples: 256
+ppl_stride: 512
+max_ppl_length: 2048
+
+method_kwargs:
+  gptq:
+    gptq_damp: 0.01
+  awq:
+    awq_alpha: 0.5
+  tqmsh:
+    tqmsh_basin_method: watershed   # "watershed" or "kmeans"
+    tqmsh_use_homology: true
+    tqmsh_use_info_flow: true
+    tqmsh_importance: activation    # "activation", "fisher", or "combined"
+    tqmsh_mixed_precision: true     # false = uniform bits + basin-aware scales only
